@@ -250,9 +250,8 @@ textarea { display: block; resize: vertical; line-height: 1.5; }
 .fields label, .createForm label { display: grid; gap: .36rem; font-size: .82rem; color: #44506a; font-weight: 640; }
 .fields select { inline-size: 100%; font-size: .83rem; font-weight: 550; }
 .formField { display: grid; gap: .36rem; min-inline-size: 0; }
-.assignmentInput { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
-.assignmentInput input { font-size: .83rem; }
-.assignmentInput button { min-block-size: 2.45rem; padding-inline: .55rem; font-size: .81rem; }
+.assigneeSelect, .formField > input { inline-size: 100%; font-size: .83rem; }
+.formField > button { justify-self: end; min-block-size: 2.45rem; padding-inline: .7rem; font-size: .81rem; }
 .detailsBody > .formError { margin-block-start: .55rem; }
 .description { margin-block-start: 1.12rem; }
 .description h3 { font-size: .87rem; font-weight: 680; }
@@ -345,8 +344,8 @@ textarea { display: block; resize: vertical; line-height: 1.5; }
 }
 
 @media (pointer: coarse) {
-  .assignmentInput :is(input, button), .createForm .formField input { min-block-size: 3rem; }
-  .assignmentInput input, .createForm .formField input { font-size: max(1rem, 1em); }
+  .formField > :is(input, select, button) { min-block-size: 3rem; }
+  .formField > :is(input, select) { font-size: max(1rem, 1em); }
 }
 
 @media (forced-colors: active) {

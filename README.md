@@ -1,6 +1,6 @@
 # ServiceDesk
 
-An IT support workspace built with React, TypeScript, Vite, and CSS Modules. Search the queue, create tickets, assign them by name, update their status, and add comments. Changes are stored in the current browser.
+An IT support workspace built with React, TypeScript, Vite, and CSS Modules. Search the queue, create tickets, select or type an assignee, update ticket status, and add comments. Changes are stored in the current browser.
 
 ## Run locally
 

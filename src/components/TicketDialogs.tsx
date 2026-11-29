@@ -1,14 +1,19 @@
 import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent, type RefObject } from 'react'
-import { assigneeMaxLength, categories, priorities, type Ticket, type TicketDraft } from '../tickets/model'
+import { categories, priorities, type Ticket, type TicketDraft } from '../tickets/model'
+import { AssigneeField, type AssigneeChoice } from './AssigneeField'
 import styles from '../App.module.css'
 
-export function CreateTicketDialog({ dialog, onCreate }: {
+const unassigned = { name: '', custom: false }
+
+export function CreateTicketDialog({ dialog, onCreate, assigneeNames }: {
   dialog: RefObject<HTMLDialogElement | null>
   onCreate: (draft: TicketDraft) => Promise<Ticket | null>
+  assigneeNames: string[]
 }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [assignee, setAssignee] = useState<AssigneeChoice>(unassigned)
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -27,10 +32,11 @@ export function CreateTicketDialog({ dialog, onCreate }: {
       title, description,
       priority: data.get('priority') as TicketDraft['priority'],
       category: data.get('category') as TicketDraft['category'],
-      assignee: String(data.get('assignee') ?? '').trim() || null,
+      assignee: assignee.name.trim() || null,
     })
     if (ticket) {
       form.reset()
+      setAssignee(unassigned)
       dialog.current?.close()
     } else {
       setError('Could not create the ticket. Try again.')
@@ -51,10 +57,14 @@ export function CreateTicketDialog({ dialog, onCreate }: {
           <label><span id="new-category">Category</span><select name="category" aria-labelledby="new-category" defaultValue="Other">{categories.map(value => <option key={value}>{value}</option>)}</select></label>
           <label><span id="new-priority">Priority</span><select name="priority" aria-labelledby="new-priority" defaultValue="Medium">{priorities.map(value => <option key={value}>{value}</option>)}</select></label>
         </div>
-        <div className={styles.formField}>
-          <label htmlFor="new-assignee">Assignee (optional)</label>
-          <input id="new-assignee" name="assignee" type="text" autoComplete="off" maxLength={assigneeMaxLength} placeholder="Enter a name" />
-        </div>
+        <AssigneeField
+          id="new-assignee"
+          label="Assignee (optional)"
+          names={assigneeNames}
+          choice={assignee}
+          onChange={setAssignee}
+          disabled={busy}
+        />
         {error && <p role="alert" className={styles.formError}>{error}</p>}
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondaryButton} onClick={() => dialog.current?.close()}>Cancel</button>

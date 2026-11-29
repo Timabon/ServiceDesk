@@ -7,6 +7,7 @@ export type Priority = (typeof priorities)[number]
 export type Category = (typeof categories)[number]
 
 export const assigneeMaxLength = 100
+export const supportTeam = { maya: 'Maya Chen', alex: 'Alex Rivera', sam: 'Sam Okafor' } as const
 
 export interface Activity {
   id: string

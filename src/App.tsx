@@ -6,7 +6,7 @@ import { useRef, useState } from 'react'
 import { CreateTicketDialog } from './components/TicketDialogs'
 import { TicketDetails } from './components/TicketDetails'
 import { TicketTable } from './components/TicketTable'
-import { defaultTicketId, priorities, statuses, ticketNumber, type Priority, type Status } from './tickets/model'
+import { defaultTicketId, priorities, statuses, supportTeam, ticketNumber, type Priority, type Status } from './tickets/model'
 import { useTickets } from './tickets/useTickets'
 import styles from './App.module.css'
 
@@ -35,6 +35,10 @@ function App() {
   const [feedback, setFeedback] = useState('')
   const createDialog = useRef<HTMLDialogElement>(null)
   const selected = tickets.find(ticket => ticket.id === selectedId)
+  const assigneeNames = [...new Set([
+    ...Object.values(supportTeam),
+    ...tickets.flatMap(ticket => ticket.assignee ? [ticket.assignee] : []),
+  ])]
   const counts = {
     'All tickets': tickets.length,
     Active: tickets.filter(ticket => ticket.status !== 'Resolved').length,
@@ -160,6 +164,7 @@ function App() {
             {selected && <TicketDetails
               key={selected.id}
               ticket={selected}
+              assigneeNames={assigneeNames}
               error={error}
               onClose={closeTicket}
               onUpdate={async change => {
@@ -177,7 +182,7 @@ function App() {
           <div className={styles.visuallyHidden} role="status">{feedback}</div>
         </main>
       </div>
-      <CreateTicketDialog dialog={createDialog} onCreate={async draft => {
+      <CreateTicketDialog dialog={createDialog} assigneeNames={assigneeNames} onCreate={async draft => {
         const ticket = await create(draft)
         if (ticket) {
           chooseQueue('All tickets')

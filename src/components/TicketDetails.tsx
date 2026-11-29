@@ -1,14 +1,16 @@
 import { ArrowDownUp, Clock3, FileText, MessageCircle, Send, UserRound, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { assigneeMaxLength, statuses, ticketNumber, type Status, type Ticket } from '../tickets/model'
+import { statuses, ticketNumber, type Status, type Ticket } from '../tickets/model'
+import { AssigneeField, type AssigneeChoice } from './AssigneeField'
 import { Priority } from './TicketTable'
 import styles from '../App.module.css'
 
 const timestamp = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 const activityIcons = { created: Clock3, comment: MessageCircle, status: ArrowDownUp, assignment: UserRound }
 
-export function TicketDetails({ ticket, onClose, onUpdate, onComment, error }: {
+export function TicketDetails({ ticket, assigneeNames, onClose, onUpdate, onComment, error }: {
   ticket: Ticket
+  assigneeNames: string[]
   onClose: () => void
   onUpdate: (change: Partial<Pick<Ticket, 'status' | 'assignee'>>) => Promise<boolean>
   onComment: (text: string) => Promise<boolean>
@@ -17,11 +19,11 @@ export function TicketDetails({ ticket, onClose, onUpdate, onComment, error }: {
   const [draft, setDraft] = useState('')
   const [view, setView] = useState<'activity' | 'comments'>('activity')
   const [busy, setBusy] = useState(false)
-  const [assignmentDraft, setAssignmentDraft] = useState<string | null>(null)
+  const [assignmentDraft, setAssignmentDraft] = useState<AssigneeChoice | null>(null)
   const [savingAssignment, setSavingAssignment] = useState(false)
   const entries = view === 'activity' ? ticket.activity : ticket.activity.filter(entry => entry.kind === 'comment')
-  const assignmentText = assignmentDraft ?? ticket.assignee ?? ''
-  const nextAssignee = assignmentText.trim() || null
+  const assignment = assignmentDraft ?? { name: ticket.assignee ?? '', custom: false }
+  const nextAssignee = assignment.name.trim() || null
   const assignmentChanged = nextAssignee !== ticket.assignee
 
   async function submitAssignee(event: FormEvent<HTMLFormElement>) {
@@ -61,22 +63,15 @@ export function TicketDetails({ ticket, onClose, onUpdate, onComment, error }: {
             </select>
           </label>
           <form className={styles.formField} aria-labelledby="ticket-assignee-label" method="post" onSubmit={submitAssignee}>
-            <label id="ticket-assignee-label" htmlFor="ticket-assignee">Assignee</label>
-            <div className={styles.assignmentInput}>
-              <input
-                id="ticket-assignee"
-                name="assignee"
-                type="text"
-                value={assignmentText}
-                onChange={event => setAssignmentDraft(event.target.value)}
-                maxLength={assigneeMaxLength}
-                placeholder="Unassigned"
-                autoComplete="off"
-                enterKeyHint="done"
-                readOnly={savingAssignment}
-              />
-              <button className={styles.secondaryButton} type="submit" disabled={!assignmentChanged || savingAssignment}>Save</button>
-            </div>
+            <AssigneeField
+              id="ticket-assignee"
+              label="Assignee"
+              names={assigneeNames}
+              choice={assignment}
+              onChange={setAssignmentDraft}
+              disabled={savingAssignment}
+            />
+            <button className={styles.secondaryButton} type="submit" disabled={!assignmentChanged || savingAssignment}>Save</button>
           </form>
         </div>
         {error && <div className={styles.formError} role="alert">{error}</div>}

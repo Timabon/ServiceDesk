@@ -1,13 +1,9 @@
 import { createSampleTickets } from './samples'
-import type { Activity, Ticket, TicketRepository } from './model'
+import { supportTeam, type Activity, type Ticket, type TicketRepository } from './model'
 
 const storageKey = 'servicedesk.tickets.v2'
 const legacyStorageKey = 'servicedesk.tickets.v1'
-const legacyAssignees = new Map([
-  ['maya', 'Maya Chen'],
-  ['alex', 'Alex Rivera'],
-  ['sam', 'Sam Okafor'],
-])
+const legacyAssignees = new Map(Object.entries(supportTeam))
 const currentAgent = 'Jamie Park'
 let currentTickets = createSampleTickets()
 let memoryOnly = false
