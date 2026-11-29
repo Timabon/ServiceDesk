@@ -1,7 +1,7 @@
 import { ArrowDownUp, Clock3, FileText, MessageCircle, Send, UserRound, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { statuses, ticketNumber, type Status, type Ticket } from '../tickets/model'
-import { AssigneeField, type AssigneeChoice } from './AssigneeField'
+import { AssigneeField } from './AssigneeField'
 import { Priority } from './TicketTable'
 import styles from '../App.module.css'
 
@@ -19,11 +19,11 @@ export function TicketDetails({ ticket, assigneeNames, onClose, onUpdate, onComm
   const [draft, setDraft] = useState('')
   const [view, setView] = useState<'activity' | 'comments'>('activity')
   const [busy, setBusy] = useState(false)
-  const [assignmentDraft, setAssignmentDraft] = useState<AssigneeChoice | null>(null)
+  const [assignmentDraft, setAssignmentDraft] = useState<string | null>(null)
   const [savingAssignment, setSavingAssignment] = useState(false)
   const entries = view === 'activity' ? ticket.activity : ticket.activity.filter(entry => entry.kind === 'comment')
-  const assignment = assignmentDraft ?? { name: ticket.assignee ?? '', custom: false }
-  const nextAssignee = assignment.name.trim() || null
+  const assignment = assignmentDraft ?? ticket.assignee ?? ''
+  const nextAssignee = assignment.trim() || null
   const assignmentChanged = nextAssignee !== ticket.assignee
 
   async function submitAssignee(event: FormEvent<HTMLFormElement>) {
@@ -67,7 +67,7 @@ export function TicketDetails({ ticket, assigneeNames, onClose, onUpdate, onComm
               id="ticket-assignee"
               label="Assignee"
               names={assigneeNames}
-              choice={assignment}
+              value={assignment}
               onChange={setAssignmentDraft}
               disabled={savingAssignment}
             />

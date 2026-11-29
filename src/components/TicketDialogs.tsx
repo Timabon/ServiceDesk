@@ -1,10 +1,8 @@
 import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent, type RefObject } from 'react'
 import { categories, priorities, type Ticket, type TicketDraft } from '../tickets/model'
-import { AssigneeField, type AssigneeChoice } from './AssigneeField'
+import { AssigneeField } from './AssigneeField'
 import styles from '../App.module.css'
-
-const unassigned = { name: '', custom: false }
 
 export function CreateTicketDialog({ dialog, onCreate, assigneeNames }: {
   dialog: RefObject<HTMLDialogElement | null>
@@ -13,7 +11,7 @@ export function CreateTicketDialog({ dialog, onCreate, assigneeNames }: {
 }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [assignee, setAssignee] = useState<AssigneeChoice>(unassigned)
+  const [assignee, setAssignee] = useState('')
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -32,11 +30,11 @@ export function CreateTicketDialog({ dialog, onCreate, assigneeNames }: {
       title, description,
       priority: data.get('priority') as TicketDraft['priority'],
       category: data.get('category') as TicketDraft['category'],
-      assignee: assignee.name.trim() || null,
+      assignee: assignee.trim() || null,
     })
     if (ticket) {
       form.reset()
-      setAssignee(unassigned)
+      setAssignee('')
       dialog.current?.close()
     } else {
       setError('Could not create the ticket. Try again.')
@@ -61,9 +59,10 @@ export function CreateTicketDialog({ dialog, onCreate, assigneeNames }: {
           id="new-assignee"
           label="Assignee (optional)"
           names={assigneeNames}
-          choice={assignee}
+          value={assignee}
           onChange={setAssignee}
           disabled={busy}
+          inDialog
         />
         {error && <p role="alert" className={styles.formError}>{error}</p>}
         <div className={styles.dialogActions}>

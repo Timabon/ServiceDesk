@@ -1,59 +1,61 @@
+import { ChevronDown } from 'lucide-react'
+import { useRef } from 'react'
+import { UNSAFE_PortalProvider } from 'react-aria/PortalProvider'
+import { Button } from 'react-aria-components/Button'
+import { ComboBox } from 'react-aria-components/ComboBox'
+import { Group } from 'react-aria-components/Group'
+import { Input } from 'react-aria-components/Input'
+import { Label } from 'react-aria-components/Label'
+import { ListBox, ListBoxItem } from 'react-aria-components/ListBox'
+import { Popover } from 'react-aria-components/Popover'
 import { assigneeMaxLength } from '../tickets/model'
 import styles from '../App.module.css'
 
-export interface AssigneeChoice {
-  name: string
-  custom: boolean
-}
-
-export function AssigneeField({ id, label, names, choice, onChange, disabled }: {
+export function AssigneeField({ id, label, names, value, onChange, disabled, inDialog = false }: {
   id: string
   label: string
   names: string[]
-  choice: AssigneeChoice
-  onChange: (choice: AssigneeChoice) => void
+  value: string
+  onChange: (value: string) => void
   disabled: boolean
+  inDialog?: boolean
 }) {
-  const selectedValue = choice.custom ? 'custom' : `name:${choice.name}`
+  const field = useRef<HTMLDivElement>(null)
 
   return (
-    <div className={styles.formField}>
-      <label id={`${id}-label`} htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        name="assignee-choice"
-        className={styles.assigneeSelect}
-        value={selectedValue}
-        disabled={disabled}
-        onChange={event => {
-          const value = event.target.value
-          if (value === 'custom') onChange({ name: '', custom: true })
-          else onChange({ name: value.slice('name:'.length), custom: false })
-        }}
+    <UNSAFE_PortalProvider getContainer={() => field.current?.closest('dialog') ?? document.body}>
+      <ComboBox
+        ref={field}
+        className={styles.formField}
+        name="assignee"
+        inputValue={value}
+        onInputChange={onChange}
+        isReadOnly={disabled}
+        allowsCustomValue
       >
-        <option value="name:">Unassigned</option>
-        {names.map(name => <option key={name} value={`name:${name}`}>{name}</option>)}
-        <option value="custom">Type a name…</option>
-      </select>
-      {choice.custom && (
-        <div className={styles.formField}>
-          <label htmlFor={`${id}-name`}>Custom name</label>
-          <input
-            id={`${id}-name`}
-            name="assignee"
-            type="text"
-            value={choice.name}
-            onChange={event => onChange({ name: event.target.value, custom: true })}
+        <Label id={`${id}-label`}>{label}</Label>
+        <Group className={styles.assigneeInput}>
+          <Input
+            id={id}
+            placeholder="Unassigned"
             maxLength={assigneeMaxLength}
             autoComplete="off"
-            enterKeyHint="done"
-            required
-            pattern={String.raw`.*\S.*`}
-            title="Enter an assignee name"
-            readOnly={disabled}
+            onKeyDownCapture={event => {
+              if (event.key === 'Escape' && event.currentTarget.getAttribute('aria-expanded') === 'true') {
+                event.preventDefault()
+              }
+            }}
           />
-        </div>
-      )}
-    </div>
+          <Button type="button" className={styles.assigneeToggle} aria-label="Show assignees">
+            <ChevronDown size={17} aria-hidden="true" />
+          </Button>
+        </Group>
+        <Popover className={styles.assigneePopover} placement={inDialog ? 'top start' : 'bottom start'} offset={4}>
+          <ListBox className={styles.assigneeOptions}>
+            {names.map(name => <ListBoxItem id={name} key={name} className={styles.assigneeOption}>{name}</ListBoxItem>)}
+          </ListBox>
+        </Popover>
+      </ComboBox>
+    </UNSAFE_PortalProvider>
   )
 }

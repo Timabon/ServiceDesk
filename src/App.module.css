@@ -250,7 +250,37 @@ textarea { display: block; resize: vertical; line-height: 1.5; }
 .fields label, .createForm label { display: grid; gap: .36rem; font-size: .82rem; color: #44506a; font-weight: 640; }
 .fields select { inline-size: 100%; font-size: .83rem; font-weight: 550; }
 .formField { display: grid; gap: .36rem; min-inline-size: 0; }
-.assigneeSelect, .formField > input { inline-size: 100%; font-size: .83rem; }
+.assigneeInput { position: relative; }
+.assigneeInput input { inline-size: 100%; padding-inline-end: 2.75rem; font-size: .83rem; }
+.assigneeToggle {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  display: grid;
+  place-items: center;
+  inline-size: 2.35rem;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0 .3rem .3rem 0;
+  background: var(--surface);
+  color: var(--muted);
+}
+.assigneeToggle:is(:hover, [aria-expanded='true']) { background: #edf5fb; color: var(--brand-dark); }
+.assigneePopover {
+  inline-size: var(--trigger-width);
+  max-block-size: min(15rem, var(--available-height, 15rem));
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--input-line);
+  border-radius: .35rem;
+  background: var(--surface);
+  box-shadow: 0 .4rem 1.1rem #17243125;
+}
+.assigneeOptions { min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: .2rem; }
+.assigneeOption { padding: .5rem .55rem; border-radius: .2rem; cursor: pointer; font-size: .85rem; overflow-wrap: anywhere; }
+.assigneeOption:is([data-hovered], [data-focused]) { background: #eaf3fb; }
+.assigneeOption[data-focus-visible] { outline: 2px solid var(--brand); outline-offset: -2px; }
 .formField > button { justify-self: end; min-block-size: 2.45rem; padding-inline: .7rem; font-size: .81rem; }
 .detailsBody > .formError { margin-block-start: .55rem; }
 .description { margin-block-start: 1.12rem; }
@@ -344,8 +374,10 @@ textarea { display: block; resize: vertical; line-height: 1.5; }
 }
 
 @media (pointer: coarse) {
-  .formField > :is(input, select, button) { min-block-size: 3rem; }
-  .formField > :is(input, select) { font-size: max(1rem, 1em); }
+  .assigneeInput input, .formField > button { min-block-size: 3rem; }
+  .assigneeInput input { padding-inline-end: 3.45rem; font-size: max(1rem, 1em); }
+  .assigneeToggle { inline-size: 3rem; }
+  .assigneeOption { min-block-size: 3rem; align-content: center; }
 }
 
 @media (forced-colors: active) {
