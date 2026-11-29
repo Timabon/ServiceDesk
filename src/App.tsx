@@ -1,12 +1,12 @@
 import {
   ChevronRight, CircleAlert, CircleCheck, CircleDot, Headset,
-  Inbox, ListFilter, Plus, RotateCcw, Search, Ticket as TicketIcon, Zap,
+  Inbox, ListFilter, Plus, Search, Ticket as TicketIcon, Zap,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { CreateTicketDialog, ResetDialog } from './components/TicketDialogs'
+import { CreateTicketDialog } from './components/TicketDialogs'
 import { TicketDetails } from './components/TicketDetails'
 import { TicketTable } from './components/TicketTable'
-import { agents, defaultTicketId, priorities, statuses, ticketNumber, type Priority, type Status } from './tickets/model'
+import { defaultTicketId, priorities, statuses, ticketNumber, type Priority, type Status } from './tickets/model'
 import { useTickets } from './tickets/useTickets'
 import styles from './App.module.css'
 
@@ -26,7 +26,7 @@ const cards = [
 ] as const
 
 function App() {
-  const { tickets, loading, error, create, reset, update, comment } = useTickets()
+  const { tickets, loading, error, create, update, comment } = useTickets()
   const [queue, setQueue] = useState<Queue>('All tickets')
   const [status, setStatus] = useState<Status | ''>('')
   const [priority, setPriority] = useState<Priority | ''>('')
@@ -34,7 +34,6 @@ function App() {
   const [selectedId, setSelectedId] = useState<string | null>(defaultTicketId)
   const [feedback, setFeedback] = useState('')
   const createDialog = useRef<HTMLDialogElement>(null)
-  const resetDialog = useRef<HTMLDialogElement>(null)
   const selected = tickets.find(ticket => ticket.id === selectedId)
   const counts = {
     'All tickets': tickets.length,
@@ -50,8 +49,8 @@ function App() {
     if (queue === 'Resolved' && ticket.status !== 'Resolved') return false
     if (status && ticket.status !== status) return false
     if (priority && ticket.priority !== priority) return false
-    const agent = ticket.assignee ? agents[ticket.assignee].name : 'Unassigned'
-    return [ticket.title, ticket.category, ticketNumber(ticket), agent].some(value => value.toLowerCase().includes(search))
+    return [ticket.title, ticket.category, ticketNumber(ticket), ticket.assignee ?? 'Unassigned']
+      .some(value => value.toLowerCase().includes(search))
   })
 
   function chooseQueue(value: Queue) {
@@ -97,13 +96,7 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className={styles.sidebarBottom}>
-          <div className={styles.demoInfo}>
-            <p>Changes stay in this browser.</p>
-          </div>
-          <button type="button" className={styles.reset} onClick={() => resetDialog.current?.showModal()}><RotateCcw size={16} />Reset demo</button>
-          <div className={styles.profile}><span className={styles.profileAvatar} aria-hidden="true">JP</span><div><strong>Jamie Park</strong><span>Support agent</span></div></div>
-        </div>
+        <div className={styles.profile}><span className={styles.profileAvatar} aria-hidden="true">JP</span><div><strong>Jamie Park</strong><span>Support agent</span></div></div>
       </aside>
 
       <div className={styles.workspace}>
@@ -111,7 +104,6 @@ function App() {
           <div className={styles.breadcrumb}>
             <span>Workspace</span><ChevronRight size={14} aria-hidden="true" /><strong>Support desk</strong>
           </div>
-          <span className={styles.topbarDemo}>Demo workspace</span>
         </header>
 
         <main id="main" className={styles.main} tabIndex={-1}>
@@ -193,15 +185,6 @@ function App() {
           setFeedback(`${ticketNumber(ticket)} created.`)
         }
         return ticket
-      }} />
-      <ResetDialog dialog={resetDialog} onReset={async () => {
-        const restored = await reset()
-        if (restored) {
-          chooseQueue('All tickets')
-          setSelectedId(defaultTicketId)
-          setFeedback('Demo reset.')
-        }
-        return restored
       }} />
     </div>
   )

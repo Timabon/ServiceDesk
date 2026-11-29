@@ -1,6 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent, type RefObject } from 'react'
-import { agents, categories, priorities, type Ticket, type TicketDraft } from '../tickets/model'
+import { assigneeMaxLength, categories, priorities, type Ticket, type TicketDraft } from '../tickets/model'
 import styles from '../App.module.css'
 
 export function CreateTicketDialog({ dialog, onCreate }: {
@@ -27,7 +27,7 @@ export function CreateTicketDialog({ dialog, onCreate }: {
       title, description,
       priority: data.get('priority') as TicketDraft['priority'],
       category: data.get('category') as TicketDraft['category'],
-      assignee: (data.get('assignee') || null) as TicketDraft['assignee'],
+      assignee: String(data.get('assignee') ?? '').trim() || null,
     })
     if (ticket) {
       form.reset()
@@ -44,43 +44,23 @@ export function CreateTicketDialog({ dialog, onCreate }: {
         <h1 id="create-title">New ticket</h1>
         <button type="button" className={styles.iconButton} aria-label="Close new ticket" onClick={() => dialog.current?.close()}><X size={19} /></button>
       </div>
-      <form onSubmit={create} className={styles.createForm}>
+      <form aria-labelledby="create-title" method="post" onSubmit={create} className={styles.createForm}>
         <label>Subject<input name="title" autoFocus required maxLength={90} placeholder="e.g. VPN won’t connect" /></label>
         <label>Description<textarea name="description" required maxLength={1600} rows={4} placeholder="What happened?" /></label>
         <div className={styles.fields}>
           <label><span id="new-category">Category</span><select name="category" aria-labelledby="new-category" defaultValue="Other">{categories.map(value => <option key={value}>{value}</option>)}</select></label>
           <label><span id="new-priority">Priority</span><select name="priority" aria-labelledby="new-priority" defaultValue="Medium">{priorities.map(value => <option key={value}>{value}</option>)}</select></label>
         </div>
-        <label><span id="new-assignee">Assignee</span><select name="assignee" aria-labelledby="new-assignee" defaultValue=""><option value="">Unassigned</option>{Object.entries(agents).map(([id, agent]) => <option key={id} value={id}>{agent.name}</option>)}</select></label>
+        <div className={styles.formField}>
+          <label htmlFor="new-assignee">Assignee (optional)</label>
+          <input id="new-assignee" name="assignee" type="text" autoComplete="off" maxLength={assigneeMaxLength} placeholder="Enter a name" />
+        </div>
         {error && <p role="alert" className={styles.formError}>{error}</p>}
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondaryButton} onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="submit" className={styles.primaryButton} disabled={busy}><Plus size={17} />Create ticket</button>
         </div>
       </form>
-    </dialog>
-  )
-}
-
-export function ResetDialog({ dialog, onReset }: {
-  dialog: RefObject<HTMLDialogElement | null>
-  onReset: () => Promise<boolean>
-}) {
-  return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="reset-title">
-      <div className={styles.dialogHeader}>
-        <h1 id="reset-title">Reset demo?</h1>
-      </div>
-      <div className={styles.resetContent}>
-        <p>This restores the sample tickets and clears changes you made in this browser.</p>
-        <div className={styles.dialogActions}>
-          <button type="button" className={styles.secondaryButton} autoFocus onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="button" className={styles.primaryButton} onClick={async () => {
-            dialog.current?.close()
-            await onReset()
-          }}>Reset demo</button>
-        </div>
-      </div>
     </dialog>
   )
 }

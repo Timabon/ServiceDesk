@@ -1,25 +1,48 @@
-import { createDemoTickets } from './demo'
-import { agents, type Activity, type Ticket, type TicketRepository } from './model'
+import { createSampleTickets } from './samples'
+import type { Activity, Ticket, TicketRepository } from './model'
 
-const storageKey = 'servicedesk.tickets.v1'
-const demoAgent = 'Jamie Park'
-let currentTickets = createDemoTickets()
+const storageKey = 'servicedesk.tickets.v2'
+const legacyStorageKey = 'servicedesk.tickets.v1'
+const legacyAssignees = new Map([
+  ['maya', 'Maya Chen'],
+  ['alex', 'Alex Rivera'],
+  ['sam', 'Sam Okafor'],
+])
+const currentAgent = 'Jamie Park'
+let currentTickets = createSampleTickets()
 let memoryOnly = false
+
+function parseTickets(saved: string | null): Ticket[] | null {
+  if (!saved) return null
+  try {
+    const parsed: unknown = JSON.parse(saved)
+    if (Array.isArray(parsed) && parsed.length && parsed.every(ticket =>
+      typeof ticket?.id === 'string' &&
+      typeof ticket.number === 'number' &&
+      typeof ticket.title === 'string' &&
+      (typeof ticket.assignee === 'string' || ticket.assignee === null) &&
+      Array.isArray(ticket.activity),
+    )) return parsed
+  } catch {
+    return null
+  }
+  return null
+}
 
 function readTickets(): Ticket[] {
   if (memoryOnly) return currentTickets
   try {
-    const saved = localStorage.getItem(storageKey)
+    const saved = parseTickets(localStorage.getItem(storageKey))
     if (saved) {
-      const parsed = JSON.parse(saved)
-      if (Array.isArray(parsed) && parsed.length && parsed.every(ticket =>
-        typeof ticket?.id === 'string' &&
-        typeof ticket.number === 'number' &&
-        typeof ticket.title === 'string' &&
-        Array.isArray(ticket.activity),
-      )) {
-        currentTickets = parsed
-      }
+      currentTickets = saved
+      return currentTickets
+    }
+    const legacy = parseTickets(localStorage.getItem(legacyStorageKey))
+    if (legacy) {
+      saveTickets(legacy.map(ticket => ({
+        ...ticket,
+        assignee: ticket.assignee ? legacyAssignees.get(ticket.assignee) ?? ticket.assignee : null,
+      })))
     }
   } catch {
     return currentTickets
@@ -38,7 +61,7 @@ function saveTickets(tickets: Ticket[]) {
 }
 
 function activity(kind: Activity['kind'], text: string): Activity {
-  return { id: crypto.randomUUID(), kind, author: demoAgent, text, date: new Date().toISOString() }
+  return { id: crypto.randomUUID(), kind, author: currentAgent, text, date: new Date().toISOString() }
 }
 
 function editTicket(id: string, edit: (ticket: Ticket) => Ticket) {
@@ -61,7 +84,7 @@ export const ticketRepository: TicketRepository = {
       id: crypto.randomUUID(),
       number: Math.max(1042, ...tickets.map(ticket => ticket.number)) + 1,
       status: 'Open',
-      requester: demoAgent,
+      requester: currentAgent,
       activity: [activity('created', 'Created this ticket.')],
     }
     saveTickets([ticket, ...tickets])
@@ -74,7 +97,7 @@ export const ticketRepository: TicketRepository = {
         updates.push(activity('status', `Changed status from ${ticket.status} to ${change.status}.`))
       }
       if (change.assignee !== undefined && change.assignee !== ticket.assignee) {
-        const text = change.assignee ? `Assigned to ${agents[change.assignee].name}.` : 'Cleared the assignee.'
+        const text = change.assignee ? `Assigned to ${change.assignee}.` : 'Cleared the assignee.'
         updates.push(activity('assignment', text))
       }
       return { ...ticket, ...change, activity: [...ticket.activity, ...updates] }
@@ -85,10 +108,5 @@ export const ticketRepository: TicketRepository = {
       ...ticket,
       activity: [...ticket.activity, activity('comment', text)],
     }))
-  },
-  async resetDemo() {
-    const tickets = createDemoTickets()
-    saveTickets(tickets)
-    return tickets
   },
 }

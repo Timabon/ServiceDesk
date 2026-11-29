@@ -1,8 +1,13 @@
 import { ChevronsUp, Inbox, MoveUp, Minus, MoveDown } from 'lucide-react'
-import { agents, ticketNumber, type Ticket } from '../tickets/model'
+import { ticketNumber, type Ticket } from '../tickets/model'
 import styles from '../App.module.css'
 
 const priorityIcons = { Urgent: ChevronsUp, High: MoveUp, Medium: Minus, Low: MoveDown }
+
+function assigneeInitials(name: string) {
+  return name.trim().split(/\s+/u).slice(0, 2)
+    .map(word => Array.from(word)[0] ?? '').join('').toUpperCase()
+}
 
 export function Priority({ value }: { value: Ticket['priority'] }) {
   const Icon = priorityIcons[value]
@@ -38,7 +43,6 @@ export function TicketTable({ tickets, selectedId, onSelect, onClear, loading }:
         </thead>
         <tbody>
           {tickets.map(ticket => {
-            const agent = ticket.assignee && agents[ticket.assignee]
             const selected = ticket.id === selectedId
             return (
               <tr key={ticket.id} data-selected={selected}>
@@ -52,7 +56,7 @@ export function TicketTable({ tickets, selectedId, onSelect, onClear, loading }:
                 <td><StatusBadge value={ticket.status} /></td>
                 <td>
                   <span className={styles.assignee}>
-                    {agent ? <><span aria-hidden="true" className={styles.avatar} data-tone={agent.tone}>{agent.initials}</span><span className={styles.assigneeName}>{agent.name}</span></>
+                    {ticket.assignee ? <><span aria-hidden="true" className={styles.avatar}>{assigneeInitials(ticket.assignee)}</span><span className={styles.assigneeName}>{ticket.assignee}</span></>
                       : <span className={styles.unassigned}>Unassigned</span>}
                   </span>
                 </td>

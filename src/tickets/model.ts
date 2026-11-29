@@ -6,13 +6,7 @@ export type Status = (typeof statuses)[number]
 export type Priority = (typeof priorities)[number]
 export type Category = (typeof categories)[number]
 
-export const agents = {
-  maya: { name: 'Maya Chen', initials: 'MC', tone: 'gray' },
-  alex: { name: 'Alex Rivera', initials: 'AR', tone: 'green' },
-  sam: { name: 'Sam Okafor', initials: 'SO', tone: 'blue' },
-} as const
-
-export type AgentId = keyof typeof agents
+export const assigneeMaxLength = 100
 
 export interface Activity {
   id: string
@@ -27,7 +21,7 @@ export interface TicketDraft {
   description: string
   priority: Priority
   category: Category
-  assignee: AgentId | null
+  assignee: string | null
 }
 
 export interface Ticket extends TicketDraft {
@@ -43,7 +37,6 @@ export interface TicketRepository {
   create(draft: TicketDraft): Promise<Ticket>
   update(id: string, change: Partial<Pick<Ticket, 'status' | 'assignee'>>): Promise<Ticket>
   comment(id: string, text: string): Promise<Ticket>
-  resetDemo(): Promise<Ticket[]>
 }
 
 export function ticketNumber(ticket: Ticket) {

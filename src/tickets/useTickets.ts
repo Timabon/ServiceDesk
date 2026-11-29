@@ -33,19 +33,8 @@ export function useTickets() {
     }
   }
 
-  async function reset() {
-    try {
-      setTickets(await ticketRepository.resetDemo())
-      setError('')
-      return true
-    } catch {
-      setError('Could not reset the demo.')
-      return false
-    }
-  }
-
   return {
-    tickets, loading, error, reset,
+    tickets, loading, error,
     create: (draft: TicketDraft) => save(() => ticketRepository.create(draft), true),
     update: (id: string, change: Partial<Pick<Ticket, 'status' | 'assignee'>>) =>
       save(() => ticketRepository.update(id, change)),
