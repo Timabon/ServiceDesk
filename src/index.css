@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  color: #172431;
+  background: #f3f5f7;
+  font-synthesis: none;
+  color-scheme: light;
+  --ink: #172431;
+  --muted: #4e5e70;
+  --line: #d8e0e7;
+  --surface: #fff;
+  --brand: #185a94;
+  --brand-dark: #114575;
+  --input-line: #8192a3;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { min-inline-size: 20rem; margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #1e6aab; outline-offset: 3px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, a { touch-action: manipulation; }
+svg { flex-shrink: 0; }
+::selection { background: #d4eaff; color: #132f4b; }
